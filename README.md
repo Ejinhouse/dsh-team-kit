@@ -1,4 +1,4 @@
-# DSH 团队大礼包 V1.5.2 · README
+# DSH 团队大礼包 V1.5.3 · README
 
 > 这是一份「拿到就能干活」的说明：装什么、怎么装、装完怎么用、坏了怎么退。
 > 适用对象：公司内部同事（Windows + DSH 桌面版）。
@@ -73,6 +73,7 @@ Set-ExecutionPolicy -Scope Process Bypass -Force
 - 工作区路径**固定**为 `D:\DSH-workspace`，不占 C 盘、不跟用户目录走；安装器不再提供改路径的参数。
 - 写 `~\.dsh` 属于工作区外，DSH 会弹**一次**提权确认，点允许即可。
 - 装完看到 `[ok] install finished.`（安装器外壳是英文，明细与校验行是中文），**完全退出 DSH 再启动**（托盘右键 → 退出，不是关窗口），插件才会加载。
+- 网络瞬断不影响：每个下载（安装器本体、清单、安装引擎、每个插件包、技能包、工作区包）都带 **3 次重试**，退避 2–6 秒。若最终还是失败，**重跑同一条命令即可**——安装是幂等的，重跑只覆盖安装，不会产生重复条目。公网真机实测：一次成功安装约 **2.5 分钟**（156 秒）。
 
 ### 装的时候发生了什么
 
@@ -154,6 +155,9 @@ D:\DSH-workspace\
 
 **Q8 能不能只装一部分**
 日常不需要：团队统一全装，环境才一致。确有需要由维护者执行 `setup.mjs --only <id>`（内部用法，不在群里发）。
+
+**Q9 卡在下载 / 报「无法连接到远程服务器」**
+国内到 GitHub 会瞬断（实测出现过连续失败 5 次、十几分钟后自行恢复），这是网络现象不是安装器坏了。安装器已内置 3 次重试；仍失败就**重跑同一条命令**——安装是幂等的，重跑只覆盖、不重复，也不会破坏已装好的部分。
 
 ---
 
@@ -292,7 +296,7 @@ $NODE = Join-Path $env:USERPROFILE '.dsh\dsh-runtimes\dsh-primary-runtime\depend
 $NODE = "$env:USERPROFILE\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\bin\node.exe"
 
 # 2) 发布到 GitHub Release（仓库已确认为 Ejinhouse/dsh-team-kit）
-gh release create v1.5.2 --repo Ejinhouse/dsh-team-kit --title "DSH 团队大礼包 V1.5.2" `
+gh release create v1.5.3 --repo Ejinhouse/dsh-team-kit --title "DSH 团队大礼包 V1.5.3" `
   --notes "16 插件 + 11 技能 + 工作区（固定 D:\DSH-workspace）+ 8 个推荐市场插件" catalog.json setup.mjs install.ps1 skills.zip *.tgz workspace.zip
 
 # 3) 确认 catalog.json 的 base 指向
@@ -333,6 +337,7 @@ team-kit/
 ## 附录 B 已知限制
 
 - 只验证过 Windows 10/11 + DSH 桌面版；macOS/Linux 未测。
+- 公网真机端到端只验过「Windows 11 + DSH 桌面版 + 公司网络」一条链路（2026-11-30，exit 0 / 16-16 通过 / 156 秒）；「装完重启后面板是否真的出现」需装的人自己看一眼（见第 4 节第 2 步）。
 - **工作区固定 `D:\DSH-workspace`**：本机没有 D: 盘时安装器直接报错退出（当前策略：强制统一路径，方便全员手册一致）。
 - 技能装完是否必须重启才被识别：机制上需要（DSH 启动时扫描技能目录），本包未做破坏性验证。
 - 19 个市场插件只钉版本、不打包；升级需改清单重跑。
@@ -353,3 +358,4 @@ team-kit/
 | V1.5 | 2026-11-30 | 安装方式只保留「一条消息」；工作区路径强制 `D:\DSH-workspace`（安装器删除 `-Workspace` 参数，无 D 盘直接报错）；README 第 2/3/5 节与 FAQ、附录同步 |
 | V1.5.1 | 2026-11-30 | 修 `install.ps1` 编码缺陷：V1.5 的安装器是 UTF-8 无 BOM，PowerShell 5.1 按 ANSI 读会报 11 个语法错误（下载到本地直接运行必失败，`irm \| iex` 才正常）→ 改为**纯 ASCII**，三条路（`iex`、`[scriptblock]::Create`、本地文件）全部可用；横幅文案改英文，中文明细仍由 `setup.mjs` 输出；临时目录清理改 `rmdir`（不再用 `Remove-Item -Recurse`） |
 | V1.5.2 | 2026-11-30 | 修真机上跑出来的两个真问题：① `install.ps1` 里 `$ErrorActionPreference="Stop"` 会把 node/pnpm 写到 stderr 的任意一行警告（如 tar 的目录条目警告）升级成终止错误，安装到一半直接中断 → 调用 node 期间临时改 `Continue`，改用退出码判断；② GitHub 在公司/国内网络会瞬断（实测连续 3 次「无法连接到远程服务器」后第 4 次成功），而下载**没有重试** → `install.ps1` 与 `setup.mjs` 全部改为 3 次重试 + 退避（2s/6s、2s/5s），并加 TLS1.2；③ `tar` 解压的 stderr 不再直接漏到屏幕（改为失败时才提示并回落 `Expand-Archive`）；④ 本地 HTTP 端到端复测 16/16 通过、11 技能、工作区 9 文件 |
+| V1.5.3 | 2026-11-30 | 文档口径同步：§3 增「下载 3 次重试 / 重跑幂等 / 实测 156 秒」；FAQ 新增 **Q9 卡在下载怎么办**（重跑幂等，别删 profile）；附录 B 补公网实测范围；群消息按实际行为改写（默认只装 16 插件 + 11 技能，**市场插件是选装**，旧群消息错写成默认含 8 个）。程序与附件无变化 |
