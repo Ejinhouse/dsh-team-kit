@@ -1,4 +1,4 @@
-# DSH 团队大礼包 V1.5.1 · README
+# DSH 团队大礼包 V1.5.2 · README
 
 > 这是一份「拿到就能干活」的说明：装什么、怎么装、装完怎么用、坏了怎么退。
 > 适用对象：公司内部同事（Windows + DSH 桌面版）。
@@ -292,7 +292,7 @@ $NODE = Join-Path $env:USERPROFILE '.dsh\dsh-runtimes\dsh-primary-runtime\depend
 $NODE = "$env:USERPROFILE\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\bin\node.exe"
 
 # 2) 发布到 GitHub Release（仓库已确认为 Ejinhouse/dsh-team-kit）
-gh release create v1.5.1 --repo Ejinhouse/dsh-team-kit --title "DSH 团队大礼包 V1.5.1" `
+gh release create v1.5.2 --repo Ejinhouse/dsh-team-kit --title "DSH 团队大礼包 V1.5.2" `
   --notes "16 插件 + 11 技能 + 工作区（固定 D:\DSH-workspace）+ 8 个推荐市场插件" catalog.json setup.mjs install.ps1 skills.zip *.tgz workspace.zip
 
 # 3) 确认 catalog.json 的 base 指向
@@ -352,3 +352,4 @@ team-kit/
 | V1.4 | 2026-11-30 | 新增第 10 节「建议安装的市场插件」：8 个推荐 + 11 个选装（列表/介绍/命令）；`install.ps1` 增加 `-Market/-Only/-SkipSkills/-NoWorkspace`；`catalog.json` 市场件换成真实介绍并标记 `recommended` |
 | V1.5 | 2026-11-30 | 安装方式只保留「一条消息」；工作区路径强制 `D:\DSH-workspace`（安装器删除 `-Workspace` 参数，无 D 盘直接报错）；README 第 2/3/5 节与 FAQ、附录同步 |
 | V1.5.1 | 2026-11-30 | 修 `install.ps1` 编码缺陷：V1.5 的安装器是 UTF-8 无 BOM，PowerShell 5.1 按 ANSI 读会报 11 个语法错误（下载到本地直接运行必失败，`irm \| iex` 才正常）→ 改为**纯 ASCII**，三条路（`iex`、`[scriptblock]::Create`、本地文件）全部可用；横幅文案改英文，中文明细仍由 `setup.mjs` 输出；临时目录清理改 `rmdir`（不再用 `Remove-Item -Recurse`） |
+| V1.5.2 | 2026-11-30 | 修真机上跑出来的两个真问题：① `install.ps1` 里 `$ErrorActionPreference="Stop"` 会把 node/pnpm 写到 stderr 的任意一行警告（如 tar 的目录条目警告）升级成终止错误，安装到一半直接中断 → 调用 node 期间临时改 `Continue`，改用退出码判断；② GitHub 在公司/国内网络会瞬断（实测连续 3 次「无法连接到远程服务器」后第 4 次成功），而下载**没有重试** → `install.ps1` 与 `setup.mjs` 全部改为 3 次重试 + 退避（2s/6s、2s/5s），并加 TLS1.2；③ `tar` 解压的 stderr 不再直接漏到屏幕（改为失败时才提示并回落 `Expand-Archive`）；④ 本地 HTTP 端到端复测 16/16 通过、11 技能、工作区 9 文件 |
