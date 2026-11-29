@@ -1,4 +1,4 @@
-# DSH 团队大礼包 V1.5 · README
+# DSH 团队大礼包 V1.5.1 · README
 
 > 这是一份「拿到就能干活」的说明：装什么、怎么装、装完怎么用、坏了怎么退。
 > 适用对象：公司内部同事（Windows + DSH 桌面版）。
@@ -72,7 +72,7 @@ Set-ExecutionPolicy -Scope Process Bypass -Force
 
 - 工作区路径**固定**为 `D:\DSH-workspace`，不占 C 盘、不跟用户目录走；安装器不再提供改路径的参数。
 - 写 `~\.dsh` 属于工作区外，DSH 会弹**一次**提权确认，点允许即可。
-- 装完看到 `✓ 安装完成`，**完全退出 DSH 再启动**（托盘右键 → 退出，不是关窗口），插件才会加载。
+- 装完看到 `[ok] install finished.`（安装器外壳是英文，明细与校验行是中文），**完全退出 DSH 再启动**（托盘右键 → 退出，不是关窗口），插件才会加载。
 
 ### 装的时候发生了什么
 
@@ -292,7 +292,7 @@ $NODE = Join-Path $env:USERPROFILE '.dsh\dsh-runtimes\dsh-primary-runtime\depend
 $NODE = "$env:USERPROFILE\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\bin\node.exe"
 
 # 2) 发布到 GitHub Release（仓库已确认为 Ejinhouse/dsh-team-kit）
-gh release create v1.5.0 --repo Ejinhouse/dsh-team-kit --title "DSH 团队大礼包 V1.5" `
+gh release create v1.5.1 --repo Ejinhouse/dsh-team-kit --title "DSH 团队大礼包 V1.5.1" `
   --notes "16 插件 + 11 技能 + 工作区（固定 D:\DSH-workspace）+ 8 个推荐市场插件" catalog.json setup.mjs install.ps1 skills.zip *.tgz workspace.zip
 
 # 3) 确认 catalog.json 的 base 指向
@@ -307,6 +307,8 @@ team-kit/
   catalog.json     清单：items[].id/pkg/version/file/kind/bundle
   setup.mjs        安装器（--profile/--skills-dir/--base/--only/--workspace/--with-market/--skip-skills/--dry-run）
   install.ps1      一句话安装器（下载 setup+catalog+workspace 后执行；支持 -Market/-Only/-SkipSkills/-NoWorkspace）
+                   注意：保持纯 ASCII（Windows PowerShell 5.1 会把无 BOM 的 .ps1 按 ANSI 读，写中文会解析失败；
+                   而加 BOM 又会让 `irm | iex` 的首字符变成 U+FEFF 而报错）。中文提示全部由 setup.mjs 输出。
   *.tgz            16 个插件包
   skills.zip       11 个技能
   workspace/       工作区骨架（源目录）
@@ -349,3 +351,4 @@ team-kit/
 | V1.3 | 2026-11-30 | 增加一句话安装器 `install.ps1` 与 `workspace.zip`；`setup.mjs` 支持 `--workspace-src`、pnpm 失败重试一次、`--no-frozen-lockfile`；本地模拟 Release 端到端实测 16/16 通过 |
 | V1.4 | 2026-11-30 | 新增第 10 节「建议安装的市场插件」：8 个推荐 + 11 个选装（列表/介绍/命令）；`install.ps1` 增加 `-Market/-Only/-SkipSkills/-NoWorkspace`；`catalog.json` 市场件换成真实介绍并标记 `recommended` |
 | V1.5 | 2026-11-30 | 安装方式只保留「一条消息」；工作区路径强制 `D:\DSH-workspace`（安装器删除 `-Workspace` 参数，无 D 盘直接报错）；README 第 2/3/5 节与 FAQ、附录同步 |
+| V1.5.1 | 2026-11-30 | 修 `install.ps1` 编码缺陷：V1.5 的安装器是 UTF-8 无 BOM，PowerShell 5.1 按 ANSI 读会报 11 个语法错误（下载到本地直接运行必失败，`irm \| iex` 才正常）→ 改为**纯 ASCII**，三条路（`iex`、`[scriptblock]::Create`、本地文件）全部可用；横幅文案改英文，中文明细仍由 `setup.mjs` 输出；临时目录清理改 `rmdir`（不再用 `Remove-Item -Recurse`） |
